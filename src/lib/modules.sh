@@ -142,6 +142,9 @@ system_configuration () {
     # Setting up the hostname.
     echo "$l_hostname" > /mnt/etc/hostname
 
+    # Copying reflector configuration.
+    echo "$SCRIPT_DIR/config/reflector.conf" > /mnt/etc/xdg/reflector/reflector.conf
+
     # Generating /etc/fstab.
     info_print "Generating a new fstab... "
     genfstab -U /mnt >> /mnt/etc/fstab
@@ -163,6 +166,9 @@ EOF
     arch-chroot /mnt /bin/bash -e <<EOF
     # configure timezone
     ln -sf /usr/share/zoneinfo/$(curl -s http://ip-api.com/line?fields=timezone) /etc/localtime &>/dev/null
+
+    # configure timesyncd
+    timedatectl set-ntp true
 
     # set CMOS clock
     hwclock --systohc
@@ -211,7 +217,7 @@ EOF
         sed -i "\,^GRUB_CMDLINE_LINUX=\"\",s,\",&rd.luks.name=$UUID=cryptroot root=$l_btrfs," /mnt/etc/default/grub
     fi
 
-    # chroot and configure the system to boot
+    # chroot into, then configure snapper and the system to boot
     info_print "Configuring snapper, GRUB, and generating initramfs..."
     arch-chroot /mnt /bin/bash -e <<EOF
 
@@ -219,9 +225,26 @@ EOF
     mkinitcpio -P &>/dev/null
 
     # Snapper configuration.
+    # Number snapshot pairs are limited to 18 regular and 10 important. 
+    # Number snapshot pairs have to older than 48 hours to be eligible for deletion.
+    # Timeline snapshots are limited to the last 6 hourly, 7 daily, 2 weekly, and 1 monthly.
+    # Timeline snapshots have to be older than 6 hours to be eligible for deletion. 
     umount /.snapshots
     rm -r /.snapshots
     snapper --no-dbus -c root create-config /
+    snapper -c root set-config "EMPTY_PRE_POST_MIN_AGE=1800"
+    snapper -c root set-config "NUMBER_LIMIT=18"
+    snapper -c root set-config "NUMBER_LIMIT_IMPORTANT=10"
+    snapper -c root set-config "NUMBER_MIN_AGE=172800"
+    snapper -c root set-config "TIMELINE_CLEANUP=yes"
+    snapper -c root set-config "TIMELINE_CREATE=yes"
+    snapper -c root set-config "TIMELINE_LIMIT_DAILY=7"
+    snapper -c root set-config "TIMELINE_LIMIT_HOURLY=6"
+    snapper -c root set-config "TIMELINE_LIMIT_MONTHLY=1"
+    snapper -c root set-config "TIMELINE_LIMIT_QUARTERLY=0"
+    snapper -c root set-config "TIMELINE_LIMIT_WEEKLY=2"
+    snapper -c root set-config "TIMELINE_LIMIT_YEARLY=0"
+    snapper -c root set-config "TIMELINE_MIN_AGE=21600"
     btrfs subvolume delete /.snapshots &>/dev/null
     mkdir /.snapshots
     mount -a &>/dev/null

@@ -172,8 +172,8 @@ kernel_selector () {
 network_selector () {
     # user input
     info_print "Network utilities: "
-    menu_print "1) IWD: Utility to connect to networks written by Intel (WiFi-only, built-in DHCP client) "
-    menu_print "2) NetworkManager: Universal network utility (both WiFi and Ethernet, highly recommended) "
+    menu_print "1) NetworkManager: Universal network utility (both WiFi and Ethernet, highly recommended) "
+    menu_print "2) IWD: Utility to connect to networks written by Intel (WiFi-only, built-in DHCP client) "
     menu_print "3) wpa_supplicant: Utility with support for WEP and WPA/WPA2 (WiFi-only, DHCPCD will be automatically installed) "
     menu_print "4) dhcpcd: Basic DHCP client (Ethernet connections or VMs) "
     menu_print "5) I will do this on my own (only advanced users) "
@@ -185,20 +185,20 @@ network_selector () {
         return 1
     else
         case $network_choice in
-            1 ) info_print "Installing and enabling IWD. "
-                pacstrap /mnt iwd >/dev/null
-                systemctl enable iwd --root=/mnt &>/dev/null
-                ;;
-            2 ) info_print "Installing and enabling NetworkManager. "
+            1 ) info_print "Installing and enabling NetworkManager... "
                 pacstrap /mnt networkmanager >/dev/null
                 systemctl enable NetworkManager --root=/mnt &>/dev/null
                 ;;
-            3 ) info_print "Installing and enabling wpa_supplicant and dhcpcd. "
+            2 ) info_print "Installing and enabling IWD... "
+                pacstrap /mnt iwd >/dev/null
+                systemctl enable iwd --root=/mnt &>/dev/null
+                ;;
+            3 ) info_print "Installing and enabling wpa_supplicant with dhcpcd... "
                 pacstrap /mnt wpa_supplicant dhcpcd >/dev/null
                 systemctl enable wpa_supplicant --root=/mnt &>/dev/null
                 systemctl enable dhcpcd --root=/mnt &>/dev/null
                 ;;
-            4 ) info_print "Installing dhcpcd. "
+            4 ) info_print "Installing and enabling dhcpcd... "
                 pacstrap /mnt dhcpcd >/dev/null
                 systemctl enable dhcpcd --root=/mnt &>/dev/null
         esac
