@@ -261,7 +261,7 @@ EOF
 pacman_configuration () {
     # pacman eye-candy and parallel downloads
     info_print "Enabling colors, animations, and parallel downloads for pacman."
-    sed -Ei 's/^#(Color)$/\1\nILoveCandy/;s/^#(ParallelDownloads).*/\1 = 10/' /mnt/etc/pacman.conf
+    sed -Ei 's/^#(Color)$/\1\nILoveCandy/;s/^#(ParallelDownloads).*/\1 = 6/' /mnt/etc/pacman.conf
 
     # pacman hook to backup /boot
     info_print "Configuring pacman hook to backup /boot..."
