@@ -88,7 +88,7 @@ disk_format () {
 
     # format primary partition as btrfs
     mkfs.btrfs "$l_btrfs" &>/dev/null
-    mount "$l_btrfs" /mnt
+    mount "$l_btrfs" /mnt &>/dev/null
     
     # create btrfs subvolumes
     info_print "Creating btrfs subvolumes... "
@@ -232,19 +232,19 @@ EOF
     umount /.snapshots
     rm -r /.snapshots
     snapper --no-dbus -c root create-config /
-    snapper -c root set-config "EMPTY_PRE_POST_MIN_AGE=1800"
-    snapper -c root set-config "NUMBER_LIMIT=18"
-    snapper -c root set-config "NUMBER_LIMIT_IMPORTANT=10"
-    snapper -c root set-config "NUMBER_MIN_AGE=172800"
-    snapper -c root set-config "TIMELINE_CLEANUP=yes"
-    snapper -c root set-config "TIMELINE_CREATE=yes"
-    snapper -c root set-config "TIMELINE_LIMIT_DAILY=7"
-    snapper -c root set-config "TIMELINE_LIMIT_HOURLY=6"
-    snapper -c root set-config "TIMELINE_LIMIT_MONTHLY=1"
-    snapper -c root set-config "TIMELINE_LIMIT_QUARTERLY=0"
-    snapper -c root set-config "TIMELINE_LIMIT_WEEKLY=2"
-    snapper -c root set-config "TIMELINE_LIMIT_YEARLY=0"
-    snapper -c root set-config "TIMELINE_MIN_AGE=21600"
+    snapper --no-dbus -c root set-config "EMPTY_PRE_POST_MIN_AGE=1800"
+    snapper --no-dbus -c root set-config "NUMBER_LIMIT=18"
+    snapper --no-dbus -c root set-config "NUMBER_LIMIT_IMPORTANT=10"
+    snapper --no-dbus -c root set-config "NUMBER_MIN_AGE=172800"
+    snapper --no-dbus -c root set-config "TIMELINE_CLEANUP=yes"
+    snapper --no-dbus -c root set-config "TIMELINE_CREATE=yes"
+    snapper --no-dbus -c root set-config "TIMELINE_LIMIT_DAILY=7"
+    snapper --no-dbus -c root set-config "TIMELINE_LIMIT_HOURLY=6"
+    snapper --no-dbus -c root set-config "TIMELINE_LIMIT_MONTHLY=1"
+    snapper --no-dbus -c root set-config "TIMELINE_LIMIT_QUARTERLY=0"
+    snapper --no-dbus -c root set-config "TIMELINE_LIMIT_WEEKLY=2"
+    snapper --no-dbus -c root set-config "TIMELINE_LIMIT_YEARLY=0"
+    snapper --no-dbus -c root set-config "TIMELINE_MIN_AGE=21600"
     btrfs subvolume delete /.snapshots &>/dev/null
     mkdir /.snapshots
     mount -a &>/dev/null
